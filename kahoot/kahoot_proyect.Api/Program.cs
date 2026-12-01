@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using kahoot_proyect.Api.Data;
 using kahoot_proyect.Api.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -8,8 +9,12 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Controladores
-builder.Services.AddControllers();
+// 1. Controladores (ignorando ciclos de referencia JSON entre Cuestionario -> Pregunta -> OpcionRespuesta)
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
 
 // 2. Base de datos SQLite
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=kahoot.db";

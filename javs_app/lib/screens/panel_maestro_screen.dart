@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import 'admin/analitica_olap_screen.dart';
+import 'crear_cuestionario_screen.dart';
 import 'ranking_screen.dart';
 import 'sala_espera_screen.dart';
 
@@ -26,7 +27,13 @@ class _PanelMaestroScreenState extends State<PanelMaestroScreen> {
   @override
   void initState() {
     super.initState();
-    _cuestionariosFuture = ApiService.obtenerCuestionarios();
+    _recargarCuestionarios();
+  }
+
+  void _recargarCuestionarios() {
+    setState(() {
+      _cuestionariosFuture = ApiService.obtenerCuestionarios();
+    });
   }
 
   @override
@@ -54,11 +61,7 @@ class _PanelMaestroScreenState extends State<PanelMaestroScreen> {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Actualizar',
-            onPressed: () {
-              setState(() {
-                _cuestionariosFuture = ApiService.obtenerCuestionarios();
-              });
-            },
+            onPressed: _recargarCuestionarios,
           ),
           IconButton(
             icon: const Icon(Icons.logout),
@@ -70,6 +73,25 @@ class _PanelMaestroScreenState extends State<PanelMaestroScreen> {
             },
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final creado = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  CrearCuestionarioScreen(maestroId: widget.idMaestro),
+            ),
+          );
+
+          if (creado == true && mounted) {
+            _recargarCuestionarios();
+          }
+        },
+        backgroundColor: const Color(0xFF46178F),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Nuevo Cuestionario'),
       ),
       body: FutureBuilder<List<dynamic>>(
         future: _cuestionariosFuture,
@@ -85,7 +107,7 @@ class _PanelMaestroScreenState extends State<PanelMaestroScreen> {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             itemCount: lista.length,
             itemBuilder: (context, index) {
               final q = lista[index];
